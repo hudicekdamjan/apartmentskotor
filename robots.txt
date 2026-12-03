@@ -1,0 +1,15 @@
+# apartmentskotor.com
+User-agent: *
+Allow: /
+
+# AI search crawlers (citations in ChatGPT Search, Claude, Perplexity) are welcome
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://apartmentskotor.com/sitemap.xml
