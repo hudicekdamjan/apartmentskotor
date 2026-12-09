@@ -31,7 +31,12 @@ jobs:
         run: python3 .github/availability.py availability.json
         env:
           ICAL_LINKS: ${{ secrets.ICAL_LINKS }}
-      - uses: actions/configure-pages@v5
+      - id: pages
+        uses: actions/configure-pages@v5
+      # Only on the github.io preview (no custom domain yet): fix root paths and keep it out of Google
+      - name: Adjust paths for github.io preview
+        if: steps.pages.outputs.base_path != ''
+        run: python3 .github/basepath.py "${{ steps.pages.outputs.base_path }}" .
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
