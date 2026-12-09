@@ -119,9 +119,62 @@
     const sel = document.querySelector('#book [data-unit-select]');
     if (!sel) return;
     sel.value = b.dataset.pickUnit;
+    sel.dispatchEvent(new Event('change'));
     document.getElementById('book').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     setTimeout(() => sel.focus({ preventScroll: true }), 400);
   }));
+
+  // ----- Booking.com availability: /availability.json is written every hour by the GitHub Action -----
+  const calBoxes = [...document.querySelectorAll('.avail[data-cal]')];
+  const availMsgs = [...document.querySelectorAll('[data-avail-msg]')];
+  if (calBoxes.length || availMsgs.length) fetch('/availability.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((av) => {
+    const units = (av && av.units) || {};
+    const L = T.locale || 'en-GB';
+    // Dates are 'YYYY-MM-DD' strings in UTC, so string comparison is date comparison; a range [s, e) books the nights s .. e-1
+    const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+    const isBooked = (key, day) => units[key].some(([s, e]) => s <= day && day < e);
+    const wd = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(L, { weekday: 'narrow', timeZone: 'UTC' }));
+    const month = (key, y, m) => {
+      const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      let cells = '<span></span>'.repeat(lead);
+      for (let d = 1; d <= days; d++) {
+        const day = iso(y, m, d), past = day < today, b = !past && isBooked(key, day);
+        cells += `<span class="${past ? 'is-past' : b ? 'is-booked' : 'is-free'}">${d}${b ? `<span class="sr"> ${T.avail_booked}</span>` : ''}</span>`;
+      }
+      const title = new Date(Date.UTC(y, m, 1)).toLocaleDateString(L, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      return `<div class="cal-month"><p class="cal-title">${title}</p><div class="cal-grid"><b aria-hidden="true">${wd.join('</b><b aria-hidden="true">')}</b>${cells}</div></div>`;
+    };
+    const now = new Date();
+    calBoxes.forEach((box) => {
+      const key = box.dataset.cal;
+      if (!Array.isArray(units[key])) return;
+      const prev = box.querySelector('[data-cal-prev]'), next = box.querySelector('[data-cal-next]'), out = box.querySelector('[data-cal-months]');
+      let off = 0;
+      const draw = () => {
+        const y = now.getFullYear(), m = now.getMonth() + off;
+        out.innerHTML = month(key, y, m) + month(key, y, m + 1);
+        prev.disabled = off <= 0; next.disabled = off >= 10;
+      };
+      prev.addEventListener('click', () => { off--; draw(); });
+      next.addEventListener('click', () => { off++; draw(); });
+      draw();
+      box.hidden = false;
+    });
+    // The booking form says at once whether the chosen nights are free in that apartment
+    availMsgs.forEach((msg) => {
+      const f = msg.closest('form').elements;
+      const check = () => {
+        const opt = f.property.selectedOptions[0], key = opt && opt.dataset.cal, a = f.arrival.value, b = f.departure.value;
+        if (!key || !Array.isArray(units[key]) || !a || !b || b <= a) { msg.hidden = true; return; }
+        const clash = units[key].some(([s, e]) => a < e && b > s);
+        msg.textContent = clash ? T.booked_warn : T.dates_free;
+        msg.classList.toggle('is-bad', clash);
+        msg.hidden = false;
+      };
+      [f.property, f.arrival, f.departure].forEach((el) => el.addEventListener('change', check));
+      check();
+    });
+  }).catch(() => {}); // no data (local preview, first deploy): calendars stay hidden, the form works as before
 
   // ----- Lightbox gallery -----
   const lb = document.querySelector('[data-lb]');

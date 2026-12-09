@@ -628,3 +628,26 @@ html{accent-color:var(--olive);caret-color:var(--olive)}
   .menu-btn{margin-left:0!important}
 }
 @media (max-width:359px){ .header-wa{display:none!important} }
+
+/* Booking.com availability calendar (filled by main.js) */
+.avail{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.avail-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.avail-head h4{font-size:1.05rem;font-weight:600}
+.avail-nav{display:flex;gap:6px}
+.cal-btn{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font-size:1.25rem;line-height:1;cursor:pointer;transition:border-color .2s}
+.cal-btn:hover:not(:disabled){border-color:var(--olive-l)}
+.cal-btn:disabled{opacity:.35;cursor:default}
+.cal-months{display:grid;grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));gap:12px 24px}
+.cal-title{font-weight:600;margin-bottom:6px;text-transform:capitalize}
+.cal-grid{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:3px;text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums}
+.cal-grid b{font-size:.7rem;font-weight:600;color:var(--muted);padding:2px 0;text-transform:uppercase}
+.cal-grid > span{padding:6px 0;border-radius:6px}
+.cal-grid .is-free{background:#e4ebd6;color:#2b3a1d}
+.cal-grid .is-booked{background:#efd5ca;color:#7a3420;text-decoration:line-through}
+.cal-grid .is-past{color:#a89d88}
+.avail-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:12px;font-size:.82rem;color:var(--muted)}
+.lg{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lg-free{background:#e4ebd6}
+.lg-booked{background:#efd5ca}
+.f-avail{font-size:.88rem;line-height:1.45;padding:10px 12px;border-radius:var(--r-sm);background:#e4ebd6;color:#2b3a1d}
+.f-avail.is-bad{background:#f3d9ce;color:#7a3420}
