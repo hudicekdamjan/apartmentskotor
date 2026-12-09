@@ -42,3 +42,9 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+      # Render rebuilds on every push by itself; the hourly run asks it to rebuild with fresh calendars too
+      - name: Refresh Render
+        if: github.event_name != 'push'
+        run: '[ -z "$RENDER_DEPLOY_HOOK" ] && echo "no RENDER_DEPLOY_HOOK secret" || { curl -fsS -X POST "$RENDER_DEPLOY_HOOK" -o /dev/null && echo "Render rebuild requested"; }'
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
