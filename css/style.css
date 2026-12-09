@@ -606,8 +606,9 @@ html:has(.lb[open]){overflow:hidden}
 /* Hero inquiry: five equal fields, roomy labels, button centred below (client request) */
 .quick{margin:clamp(28px, 5vh, 44px) auto 0;width:100%;max-width:1000px;background:rgba(251,247,238,.97);color:var(--ink);border-radius:calc(var(--r) + 6px);padding:clamp(14px, 2vw, 22px);box-shadow:0 30px 70px -28px rgba(0,0,0,.6);text-align:left}
 .q-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
-.q-loc{grid-column:1 / -1}
-@media (min-width:900px){ .q-grid{grid-template-columns:1.25fr 1fr 1fr .8fr .8fr} .q-loc{grid-column:auto} }
+.q-loc,.q-apt{grid-column:1 / -1}
+@media (min-width:900px){ .q-grid{grid-template-columns:1fr 1.4fr 1fr} .q-loc,.q-apt{grid-column:auto} }
+@media (min-width:1180px){ .q-grid{grid-template-columns:1fr 1.5fr 1fr 1fr .7fr .7fr} }
 .q-field{display:grid;gap:6px;align-content:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;transition:border-color .2s, box-shadow .2s;min-width:0}
 .q-field:focus-within{border-color:var(--olive-l);box-shadow:0 0 0 3px rgba(122,138,85,.22)}
 .q-field label{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}

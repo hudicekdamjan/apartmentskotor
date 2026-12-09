@@ -100,6 +100,7 @@
       const lines = quick ? [
         M.hello_q,
         `${M.loc}: ${f.location.value || M.any}`,
+        `${M.apt}: ${f.property.value || M.any_apt}`,
         datesLine(a, b),
         guestsLine(f.adults.value, f.children.value),
       ] : [
@@ -112,6 +113,18 @@
       ];
       if (e.submitter && e.submitter.value === 'viber') sendViber(lines, out); else sendWA(lines);
     });
+  });
+
+  // Quick form: the Apartment list shows only the houses in the chosen place
+  document.querySelectorAll('[data-loc-select]').forEach((loc) => {
+    const apt = loc.form.elements.property;
+    const sync = () => {
+      apt.querySelectorAll('optgroup').forEach((g) => { const off = !!loc.value && g.dataset.village !== loc.value; g.hidden = off; g.disabled = off; });
+      if (apt.selectedOptions[0]?.disabled) { apt.value = ''; apt.dispatchEvent(new Event('change')); }
+    };
+    loc.addEventListener('change', sync);
+    apt.addEventListener('change', () => { const g = apt.selectedOptions[0]?.parentElement; if (g?.dataset.village && loc.value !== g.dataset.village) { loc.value = g.dataset.village; sync(); } });
+    sync();
   });
 
   // "Ask about AP1" picks the apartment in the booking form
@@ -186,10 +199,12 @@
     const nextDay = (s) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
     // Apartments the form is asking about: the chosen one, its house (optgroup), or every apartment listed
     const keysFor = (form) => {
-      const sel = form.elements.property || form.elements.location, opt = sel && sel.selectedOptions[0];
+      const sel = form.elements.property, opt = sel && sel.selectedOptions[0];
       if (opt && opt.dataset.cal) return opt.dataset.cal.split(' ');
-      const scope = opt && opt.parentElement.tagName === 'OPTGROUP' ? opt.parentElement : sel;
-      return scope ? [...scope.querySelectorAll('[data-cal]')].flatMap((o) => o.dataset.cal.split(' ')) : [];
+      if (opt && opt.parentElement.tagName === 'OPTGROUP') return [...opt.parentElement.querySelectorAll('[data-cal]')].map((o) => o.dataset.cal);
+      const loc = form.elements.location && form.elements.location.selectedOptions[0];
+      if (loc && loc.dataset.cal) return loc.dataset.cal.split(' ');
+      return sel ? [...sel.querySelectorAll('[data-cal]')].map((o) => o.dataset.cal) : [];
     };
     // A night counts as taken only when every apartment in question is booked that night
     const fullOn = (keys, day) => keys.length > 0 && keys.every((k) => AV[k].some(([s, e]) => s <= day && day < e));
