@@ -23,3 +23,15 @@
 - [About the hosts](https://apartmentskotor.com/about/)
 - [Contact and booking](https://apartmentskotor.com/contact/): inquiry via WhatsApp or Viber
 - [Guide to Kotor](https://apartmentskotor.com/blog/): Kotor–Lovćen cable car, Perast and Our Lady of the Rocks, Bay of Kotor, speedboat tours to the Blue Cave, Kotor Old Town and fortress, Prčanj and Muo
+
+## Availability
+- Every apartment page shows a free/booked calendar synced with Booking.com every hour; the host confirms each stay. Raw data: https://apartmentskotor.com/availability.json (booked date ranges per apartment, check-out day exclusive)
+
+## Na crnogorskom (Montenegrin)
+- [Apartmani Kotor: smještaj uz more u Muu i Prčanju](https://apartmentskotor.com/me/)
+- [Svi apartmani](https://apartmentskotor.com/me/apartments/): Cindarella (Muo), Grifon72, Grifon Miren i Mejić (Prčanj)
+- [Gdje odsjesti u Kotoru](https://apartmentskotor.com/me/locations/)
+- [Kontakt i rezervacija](https://apartmentskotor.com/me/contact/): direktno preko WhatsApp-a ili Vibera, bez provizije
+
+## Other languages
+- German: https://apartmentskotor.com/de/ · Russian: https://apartmentskotor.com/ru/ · French: https://apartmentskotor.com/fr/
