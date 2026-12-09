@@ -608,10 +608,10 @@ html:has(.lb[open]){overflow:hidden}
 .q-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
 .q-loc,.q-apt{grid-column:1 / -1}
 @media (min-width:900px){ .q-grid{grid-template-columns:1fr 1.4fr 1fr} .q-loc,.q-apt{grid-column:auto} }
-@media (min-width:1180px){ .q-grid{grid-template-columns:1fr 1.5fr 1fr 1fr .7fr .7fr} }
+@media (min-width:1180px){ .q-grid{grid-template-columns:1fr 1.1fr 1fr 1fr 1fr 1.05fr} .q-field{padding:12px 12px 10px} .q-field label{letter-spacing:.03em;gap:5px} }
 .q-field{display:grid;gap:6px;align-content:start;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px 10px;transition:border-color .2s, box-shadow .2s;min-width:0}
 .q-field:focus-within{border-color:var(--olive-l);box-shadow:0 0 0 3px rgba(122,138,85,.22)}
-.q-field label{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.q-field label{display:flex;align-items:center;gap:7px;font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden}
 .q-ic.ic{width:17px;height:17px;flex:none;color:var(--brown)}
 .q-field select,.q-field input{width:100%;min-width:0;min-height:36px;border:0;background:transparent;font:inherit;font-size:1.02rem;font-weight:500;color:var(--ink);padding:0;cursor:pointer}
 .q-field select:focus,.q-field input:focus{outline:none}
@@ -623,7 +623,8 @@ html:has(.lb[open]){overflow:hidden}
 @media (max-width:420px){
   .header-wa{flex:none;height:44px;justify-content:center;border-radius:50%}
   .lang summary{padding:0 10px}
-  .q-field{padding:10px 12px 8px}
+  .q-field{padding:10px 10px 8px}
+  .q-field label{letter-spacing:.02em;gap:5px;font-size:.74rem}
   .q-field input[type=date]{font-size:.92rem}
 }
 @media (max-width:420px){
@@ -676,3 +677,4 @@ html:has(.lb[open]){overflow:hidden}
 .dp-done{min-height:40px;padding:8px 18px}
 .dp-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .q-field input[readonly],.inquiry input[readonly]{cursor:pointer}
+@media (max-width:380px){ .q-field label .q-ic{display:none} }
