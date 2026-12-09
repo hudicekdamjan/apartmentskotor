@@ -287,9 +287,9 @@ html{accent-color:var(--olive);caret-color:var(--olive)}
 @media (min-width:960px){ .contact-inner{grid-template-columns:1fr 480px;gap:64px} }
 .contact h2{font-size:clamp(2.3rem, 4.4vw, 3.6rem)}
 .contact-copy p{margin-top:16px;max-width:480px;color:rgba(255,255,255,.9);font-size:1.0625rem}
-.inquiry{background:var(--paper);color:var(--ink);border-radius:calc(var(--r) + 4px);padding:clamp(20px, 3vw, 30px);display:grid;gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);min-width:0}
+.inquiry{background:var(--paper);color:var(--ink);border-radius:calc(var(--r) + 4px);padding:clamp(20px, 3vw, 30px);display:grid;grid-template-columns:minmax(0,1fr);gap:14px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);min-width:0}
 .f-row{display:grid;gap:6px;min-width:0}
-.f-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media (max-width:360px){ .f-two{grid-template-columns:1fr} }
 .inquiry label{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .opt{text-transform:none;letter-spacing:0;font-weight:400}
@@ -465,7 +465,7 @@ html{accent-color:var(--olive);caret-color:var(--olive)}
 .keyfacts span{display:grid;font-size:.85rem;color:var(--muted);line-height:1.35}
 .keyfacts b{font-size:1rem;color:var(--ink);font-weight:600}
 .prop-intro{margin-top:28px;font-size:1.125rem;line-height:1.75;max-width:68ch}
-.units-list{display:grid;gap:16px}
+.units-list{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .unit{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;scroll-margin-top:100px}
 .unit-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:10px}
 .unit h3{font-size:1.6rem}
@@ -492,6 +492,7 @@ html{accent-color:var(--olive);caret-color:var(--olive)}
 .book-card h2{font-size:1.9rem}
 .book-sub{margin:8px 0 18px;font-size:.92rem;color:rgba(239,231,212,.8)}
 .book-card .inquiry{box-shadow:none;padding:18px}
+.book-card .f-send-row{grid-template-columns:1fr}
 @media (max-width:1019px){ .book{position:static} }
 .others{background:var(--sage)}
 .others h2{font-size:clamp(2rem, 3.6vw, 3rem);margin-bottom:32px}
