@@ -365,7 +365,7 @@ html{accent-color:var(--olive);caret-color:var(--olive)}
 .hero-inner{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:140px}
 .hero-copy{margin-inline:auto;max-width:760px}
 .hero .lead{margin-inline:auto;max-width:600px}
-.hero::before{background:linear-gradient(180deg, rgba(24,22,16,.55) 0%, rgba(24,22,16,.25) 30%, rgba(24,22,16,.3) 60%, rgba(24,22,16,.62) 100%)}
+.hero::before{background:linear-gradient(180deg, rgba(24,22,16,.55) 0%, rgba(24,22,16,.4) 30%, rgba(24,22,16,.45) 60%, rgba(24,22,16,.66) 100%)}
 
 /* Language switch */
 .lang{position:relative;margin-left:8px}
