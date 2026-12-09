@@ -655,3 +655,23 @@ html:has(.lb[open]){overflow:hidden}
 .lg-booked{background:#efd5ca}
 .f-avail{font-size:.88rem;line-height:1.45;padding:10px 12px;border-radius:var(--r-sm);background:#e4ebd6;color:#2b3a1d}
 .f-avail.is-bad{background:#f3d9ce;color:#7a3420}
+/* Date picker for Arrival/Departure (main.js) */
+.dp{position:absolute;z-index:60;width:min(560px, calc(100vw - 16px));padding:16px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgba(30,28,20,.22);color:var(--ink)}
+.dp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dp-hint{font-weight:600;text-align:center}
+.dp .cal-grid button{padding:8px 0;border:0;border-radius:6px;font:inherit;cursor:pointer;color:inherit}
+.dp .cal-grid .is-free{background:#e4ebd6;color:#2b3a1d}
+.dp .cal-grid .is-free:hover:not(:disabled){background:#cfdcb9}
+.dp .cal-grid .is-booked{background:#efd5ca;color:#7a3420;text-decoration:line-through}
+.dp .cal-grid .is-past{background:none;color:#736955}
+.dp .cal-grid button:disabled{cursor:default}
+.dp .cal-grid .is-free:disabled{background:#f1efe8;color:#8a8170}
+.dp .cal-grid .is-in{background:#b9cb9a}
+.dp .cal-grid .is-end{background:var(--olive, #3b4a2a);color:#fff;font-weight:700}
+.dp .cal-grid button:focus-visible{outline:2px solid var(--olive-l);outline-offset:1px}
+.dp-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px}
+.dp-foot .avail-legend{margin:0;flex:1}
+.dp-link{border:0;background:none;padding:6px 2px;font:inherit;font-size:.88rem;color:var(--muted);text-decoration:underline;cursor:pointer}
+.dp-done{min-height:40px;padding:8px 18px}
+.dp-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.q-field input[readonly],.inquiry input[readonly]{cursor:pointer}

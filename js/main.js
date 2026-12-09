@@ -127,8 +127,11 @@
   // ----- Booking.com availability: /availability.json is written every hour by the GitHub Action -----
   const calBoxes = [...document.querySelectorAll('.avail[data-cal]')];
   const availMsgs = [...document.querySelectorAll('[data-avail-msg]')];
-  if (calBoxes.length || availMsgs.length) fetch('/availability.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((av) => {
+  const datePairs = [...document.querySelectorAll('[data-wa-form]')].filter((fm) => fm.elements.arrival && fm.elements.departure);
+  let AV = {}; // apartment key -> booked [start, end) ranges, once /availability.json has loaded
+  if (calBoxes.length || availMsgs.length || datePairs.length) fetch('/availability.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((av) => {
     const units = (av && av.units) || {};
+    AV = units;
     const L = T.locale || 'en-GB';
     // Dates are 'YYYY-MM-DD' strings in UTC, so string comparison is date comparison; a range [s, e) books the nights s .. e-1
     const iso = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
@@ -175,6 +178,103 @@
       check();
     });
   }).catch(() => {}); // no data (local preview, first deploy): calendars stay hidden, the form works as before
+
+  // ----- Date picker: tapping Arrival/Departure opens one calendar for the pair, with booked nights struck out -----
+  if (datePairs.length) {
+    const L = T.locale || 'en-GB';
+    const isoD = (y, m, d) => new Date(Date.UTC(y, m, d)).toISOString().slice(0, 10);
+    const nextDay = (s) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+    // Apartments the form is asking about: the chosen one, its house (optgroup), or every apartment listed
+    const keysFor = (form) => {
+      const sel = form.elements.property || form.elements.location, opt = sel && sel.selectedOptions[0];
+      if (opt && opt.dataset.cal) return opt.dataset.cal.split(' ');
+      const scope = opt && opt.parentElement.tagName === 'OPTGROUP' ? opt.parentElement : sel;
+      return scope ? [...scope.querySelectorAll('[data-cal]')].flatMap((o) => o.dataset.cal.split(' ')) : [];
+    };
+    // A night counts as taken only when every apartment in question is booked that night
+    const fullOn = (keys, day) => keys.length > 0 && keys.every((k) => AV[k].some(([s, e]) => s <= day && day < e));
+    const narrow = matchMedia('(max-width: 600px)');
+    const pop = document.createElement('div');
+    pop.className = 'dp'; pop.hidden = true;
+    pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', T.pick_date);
+    pop.innerHTML = `<div class="dp-head"><button class="cal-btn" type="button" data-dp-prev aria-label="${T.avail_prev}">‹</button>`
+      + `<p class="dp-hint" data-dp-hint aria-live="polite"></p><button class="cal-btn" type="button" data-dp-next aria-label="${T.avail_next}">›</button></div>`
+      + '<div class="cal-months dp-months" data-dp-months></div>'
+      + `<div class="dp-foot"><p class="avail-legend"><span><i class="lg lg-free"></i>${T.avail_free}</span><span><i class="lg lg-booked"></i>${T.avail_booked}</span></p>`
+      + `<button class="dp-link" type="button" data-dp-clear>${T.clear_dates}</button><button class="btn btn-solid dp-done" type="button" data-dp-close>${T.close}</button></div>`;
+    document.body.append(pop);
+    let cur = null; // {form, a, b (hidden inputs), sa, sb (shown inputs), mode 'a'|'b', off}
+    const set = (h, v) => { h.value = v; h._show.value = v ? fmt(v) : ''; h.dispatchEvent(new Event('change', { bubbles: true })); };
+    const draw = () => {
+      const keys = keysFor(cur.form).filter((k) => Array.isArray(AV[k]));
+      const A = cur.a.value, B = cur.b.value, dep = cur.mode === 'b';
+      let limit = null; // departure can be the morning a booking starts, never later
+      if (dep) for (let d = A, i = 0; i < 400 && !limit; i++, d = nextDay(d)) if (fullOn(keys, d)) limit = d;
+      const now = new Date(), n = narrow.matches ? 1 : 2;
+      let html = '';
+      for (let j = 0; j < n; j++) {
+        const y = now.getFullYear(), m = now.getMonth() + cur.off + j;
+        const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7, days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+        let cells = '<span></span>'.repeat(lead);
+        for (let d = 1; d <= days; d++) {
+          const day = isoD(y, m, d), past = day < today, full = !past && fullOn(keys, day) && day !== limit;
+          const off = past || (dep ? day <= A || (limit && day > limit) : full);
+          const sel = A && (day === A || day === B) ? ' is-end' : A && B && day > A && day < B ? ' is-in' : '';
+          const label = new Date(day + 'T12:00:00Z').toLocaleDateString(L, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }) + (full ? `, ${T.avail_booked}` : '');
+          cells += `<button type="button" class="${past ? 'is-past' : full ? 'is-booked' : 'is-free'}${sel}" data-day="${day}" aria-label="${label}"${off ? ' disabled' : ''}>${d}</button>`;
+        }
+        const title = new Date(Date.UTC(y, m, 1)).toLocaleDateString(L, { month: 'long', year: 'numeric', timeZone: 'UTC' });
+        html += `<div class="cal-month"><p class="cal-title">${title}</p><div class="cal-grid"><b aria-hidden="true">${wdays.join('</b><b aria-hidden="true">')}</b>${cells}</div></div>`;
+      }
+      pop.querySelector('[data-dp-months]').innerHTML = html;
+      pop.querySelector('[data-dp-hint]').textContent = dep ? T.pick_out : T.pick_in;
+      pop.querySelector('[data-dp-prev]').disabled = cur.off <= 0;
+      pop.querySelector('[data-dp-next]').disabled = cur.off >= 11;
+    };
+    const wdays = [0, 1, 2, 3, 4, 5, 6].map((i) => new Date(Date.UTC(2024, 0, 1 + i)).toLocaleDateString(L, { weekday: 'narrow', timeZone: 'UTC' }));
+    const place = () => {
+      pop.classList.toggle('dp-sheet', narrow.matches);
+      if (narrow.matches) { pop.style.left = pop.style.top = ''; return; }
+      const r = (cur.mode === 'b' ? cur.sb : cur.sa).closest('.q-field, .f-row').getBoundingClientRect();
+      pop.style.left = Math.max(8, Math.min(r.left + scrollX, document.documentElement.clientWidth + scrollX - pop.offsetWidth - 8)) + 'px';
+      pop.style.top = r.bottom + scrollY + 6 + 'px';
+    };
+    const focusDay = () => (pop.querySelector('.is-end:not(:disabled)') || pop.querySelector('[data-day]:not(:disabled)'))?.focus({ preventScroll: true });
+    const close = (back) => { if (!cur) return; pop.hidden = true; if (back) (cur.mode === 'b' ? cur.sb : cur.sa).focus(); cur = null; };
+    const open = (pair, mode) => {
+      const start = (mode === 'b' && pair.a.value) || pair.a.value || today;
+      const now = new Date(), s = new Date(start + 'T12:00:00Z');
+      cur = { ...pair, mode: mode === 'b' && pair.a.value ? 'b' : 'a', off: Math.max(0, (s.getUTCFullYear() - now.getFullYear()) * 12 + s.getUTCMonth() - now.getMonth()) };
+      pop.hidden = false; draw(); place(); focusDay();
+    };
+    datePairs.forEach((form) => {
+      const pair = { form };
+      [['arrival', 'a'], ['departure', 'b']].forEach(([nm, k]) => {
+        const show = form.elements[nm], h = document.createElement('input');
+        h.type = 'hidden'; h.name = nm; h._show = show;
+        show.removeAttribute('name'); show.removeAttribute('min'); show.type = 'text'; show.readOnly = true;
+        show.placeholder = T.pick_date; show.autocomplete = 'off'; show.setAttribute('inputmode', 'none'); show.setAttribute('aria-haspopup', 'dialog');
+        show.after(h);
+        pair[k] = h; pair['s' + k] = show;
+        show.addEventListener('click', () => open(pair, k));
+        show.addEventListener('keydown', (e) => { if (['Enter', ' ', 'ArrowDown'].includes(e.key)) { e.preventDefault(); open(pair, k); } });
+      });
+    });
+    pop.addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t || t.disabled) return;
+      if (t.dataset.day) {
+        if (cur.mode === 'a') { set(cur.a, t.dataset.day); set(cur.b, ''); cur.mode = 'b'; draw(); place(); focusDay(); }
+        else { set(cur.b, t.dataset.day); close(true); }
+      } else if (t.hasAttribute('data-dp-prev')) { cur.off--; draw(); }
+      else if (t.hasAttribute('data-dp-next')) { cur.off++; draw(); }
+      else if (t.hasAttribute('data-dp-clear')) { set(cur.a, ''); set(cur.b, ''); cur.mode = 'a'; draw(); place(); }
+      else if (t.hasAttribute('data-dp-close')) close(true);
+    });
+    document.addEventListener('pointerdown', (e) => { if (cur && !pop.contains(e.target) && e.target !== cur.sa && e.target !== cur.sb) close(false); });
+    document.addEventListener('keydown', (e) => { if (cur && e.key === 'Escape') close(true); });
+    addEventListener('resize', () => { if (cur) { draw(); place(); } });
+  }
 
   // ----- Lightbox gallery -----
   const lb = document.querySelector('[data-lb]');
