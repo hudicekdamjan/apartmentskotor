@@ -678,3 +678,19 @@ html:has(.lb[open]){overflow:hidden}
 .dp-sheet{position:fixed;left:0;right:0;bottom:0;top:auto;width:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
 .q-field input[readonly],.inquiry input[readonly]{cursor:pointer}
 @media (max-width:380px){ .q-field label .q-ic{display:none} .q-grid > .q-field:nth-child(3),.q-grid > .q-field:nth-child(4){grid-column:1 / -1} }
+
+/* Partners (Sea Rush, 2026-12-19): logo on a white panel, text and code beside it */
+.partners{background:var(--paper)}
+.partner{display:grid;gap:0;margin-top:clamp(24px, 3vw, 36px);background:#fff;border:1px solid var(--line);border-radius:calc(var(--r) + 4px);overflow:hidden;box-shadow:0 24px 50px -34px rgba(31,38,23,.45)}
+@media (min-width:760px){ .partner{grid-template-columns:minmax(0,5fr) minmax(0,6fr)} }
+.partner-logo{display:grid;place-items:center;padding:clamp(28px, 4vw, 48px);background:linear-gradient(180deg,#fff,#f6f8fb);border-bottom:1px solid var(--line)}
+@media (min-width:760px){ .partner-logo{border-bottom:0;border-right:1px solid var(--line)} }
+.partner-logo img{width:100%;max-width:360px;height:auto;transition:transform .4s var(--ease)}
+.partner-logo:hover img{transform:scale(1.03)}
+.partner-body{display:grid;gap:12px;align-content:center;padding:clamp(22px, 3vw, 36px)}
+.partner-body h3{font-size:clamp(1.6rem, 2.4vw, 2rem)}
+.partner-body > p{color:var(--muted);max-width:52ch}
+.partner-body .partner-code{color:var(--ink);background:var(--sage);border-radius:var(--r-sm);padding:12px 16px;font-size:.98rem}
+.partner-code b{font-weight:700;letter-spacing:.06em;color:var(--olive-d)}
+.partner-body .btn{justify-self:start;margin-top:4px}
+.foot-h2{margin-top:22px}
