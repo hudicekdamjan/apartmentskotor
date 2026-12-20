@@ -694,3 +694,14 @@ html:has(.lb[open]){overflow:hidden}
 .partner-code b{font-weight:700;letter-spacing:.06em;color:var(--olive-d)}
 .partner-body .btn{justify-self:start;margin-top:4px}
 .foot-h2{margin-top:22px}
+
+/* contrast pass 2026-12-19: darker photo scrims + soft shadow so white text clears WCAG AA on every photo */
+.hero::before{background:linear-gradient(180deg, rgba(24,22,16,.66) 0%, rgba(24,22,16,.54) 30%, rgba(24,22,16,.58) 60%, rgba(24,22,16,.78) 100%)}
+.page-hero::before,.art-head::before{background:linear-gradient(180deg, rgba(24,22,16,.72) 0%, rgba(24,22,16,.6) 35%, rgba(24,22,16,.72) 65%, rgba(24,22,16,.9) 100%)}
+.hero-copy,.page-hero-inner,.art-head{text-shadow:0 1px 16px rgba(0,0,0,.4)}
+.contact::before{background:linear-gradient(90deg, rgba(27,24,20,.84) 0%, rgba(27,24,20,.62) 60%, rgba(27,24,20,.5) 100%)}
+@media (max-width:959px){ .contact::before{background:linear-gradient(180deg, rgba(27,24,20,.88) 0%, rgba(27,24,20,.8) 100%)} }
+p,li,dd{text-wrap:pretty}
+.lead{text-wrap:balance}
+.u-strip{padding:4px 4px 8px;margin-inline:-4px;scroll-padding-inline:4px}
+.prop-intro{max-width:60ch}
